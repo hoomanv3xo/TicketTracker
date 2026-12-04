@@ -1,4 +1,5 @@
-﻿@page "/dashboard"
+﻿@attribute [Authorize(Roles = "Admin,Agent")]
+@page "/dashboard"
 @using Microsoft.EntityFrameworkCore
 @using TicketTracker.Data
 @inject IDbContextFactory<AppDbContext> Factory
