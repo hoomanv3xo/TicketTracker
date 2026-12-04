@@ -4,6 +4,7 @@
 @using Microsoft.EntityFrameworkCore
 @using TicketTracker.Data
 @inject IDbContextFactory<AppDbContext> Factory
+@inject AuthenticationStateProvider AuthState
 
 <PageTitle>Ticket @Id</PageTitle>
 
@@ -72,8 +73,25 @@ else
 
     private async Task LoadAsync()
     {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        var userId = auth.User.GetUserId();
+        var isStaff = auth.User.IsStaff();
+
         using var db = Factory.CreateDbContext();
         ticket = await db.Tickets.FindAsync(Id);
+
+        // Not allowed to see it? Behave exactly as if it does not exist.
+        if (ticket is not null && !TicketAccess.CanView(ticket, userId, isStaff))
+            ticket = null;
+
+        if (ticket is null)
+        {
+            comments = new();
+            users = new();
+            loaded = true;
+            return;
+        }
+
         users = await db.AppUsers.OrderBy(u => u.Name).ToListAsync();
         if (form.UserId == 0 && users.Count > 0) form.UserId = users[0].Id;
 
@@ -89,6 +107,8 @@ else
 
     private async Task AddCommentAsync()
     {
+        if (ticket is null) return;
+
         using var db = Factory.CreateDbContext();
         db.TicketComments.Add(new TicketComment
         {

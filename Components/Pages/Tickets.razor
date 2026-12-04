@@ -4,6 +4,7 @@
 @using Microsoft.EntityFrameworkCore
 @using TicketTracker.Data
 @inject IDbContextFactory<AppDbContext> Factory
+@inject AuthenticationStateProvider AuthState
 
 <PageTitle>Tickets</PageTitle>
 <h3>Tickets</h3>
@@ -34,13 +35,20 @@
             <tr>
                 <td><a href="tickets/@t.Id">@t.Title</a></td>
                 <td>
-                    <select class="form-select form-select-sm" value="@t.Status"
-                            @onchange="e => ChangeStatusAsync(t.Id, e.Value?.ToString())">
-                        @foreach (var s in Enum.GetValues<TicketStatus>())
-                        {
-                            <option value="@s">@s</option>
-                        }
-                    </select>
+                    @if (isStaff)
+                    {
+                        <select class="form-select form-select-sm" value="@t.Status"
+                                @onchange="e => ChangeStatusAsync(t.Id, e.Value?.ToString())">
+                            @foreach (var s in Enum.GetValues<TicketStatus>())
+                            {
+                                <option value="@s">@s</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <span>@t.Status</span>
+                    }
                 </td>
                 <td>@t.Priority</td>
                 <td>@t.CreatedAt.ToString("yyyy-MM-dd")</td>
@@ -53,13 +61,21 @@
 @code {
     private List<Ticket> tickets = new();
     private string statusFilter = "";
+    private string? userId;
+    private bool isStaff;
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        userId = auth.User.GetUserId();
+        isStaff = auth.User.IsStaff();
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
         using var db = Factory.CreateDbContext();
-        var query = db.Tickets.AsQueryable();
+        var query = TicketAccess.VisibleTo(db.Tickets, userId, isStaff);
         if (Enum.TryParse<TicketStatus>(statusFilter, out var s))
             query = query.Where(t => t.Status == s);
         tickets = await query.OrderByDescending(t => t.CreatedAt).ToListAsync();
@@ -67,6 +83,7 @@
 
     private async Task ChangeStatusAsync(int id, string? value)
     {
+        if (!isStaff) return;
         if (!Enum.TryParse<TicketStatus>(value, out var newStatus)) return;
 
         using var db = Factory.CreateDbContext();

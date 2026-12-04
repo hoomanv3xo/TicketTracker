@@ -4,10 +4,10 @@
 @using TicketTracker.Data
 @inject IDbContextFactory<AppDbContext> Factory
 @inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthState
 
 <PageTitle>New ticket</PageTitle>
 <h3>New ticket</h3>
-<a class="btn btn-primary mb-3" href="tickets/new">New ticket</a>
 
 <EditForm Model="ticket" OnValidSubmit="SaveAsync">
     <DataAnnotationsValidator />
@@ -44,6 +44,9 @@
 
     private async Task SaveAsync()
     {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        ticket.CreatedByUserId = auth.User.GetUserId();
+
         using var db = Factory.CreateDbContext();
         db.Tickets.Add(ticket);
         await db.SaveChangesAsync();
