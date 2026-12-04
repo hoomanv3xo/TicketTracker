@@ -45,4 +45,8 @@ Requires the .NET 10 SDK and SQL Server LocalDB (included with Visual Studio).
 
 - There is no login; the comment form lets you pick one of two seeded users.
 - Timestamps are stored in UTC.
+<<<<<<< HEAD
 - Built to practice the ASP.NET Core / Blazor / SQL Server stack.
+=======
+- Built to practice the ASP.NET Core / Blazor / SQL Server stack.
+>>>>>>> 0732317e688b4c3a2ade0bbcb965c784a00dcd77
