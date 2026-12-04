@@ -1,4 +1,4 @@
-﻿@page "/tickets/{Id:int}"
+@page "/tickets/{Id:int}"
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.EntityFrameworkCore
 @using TicketTracker.Data
@@ -73,13 +73,13 @@ else
     {
         using var db = Factory.CreateDbContext();
         ticket = await db.Tickets.FindAsync(Id);
-        users = await db.Users.OrderBy(u => u.Name).ToListAsync();
+        users = await db.AppUsers.OrderBy(u => u.Name).ToListAsync();
         if (form.UserId == 0 && users.Count > 0) form.UserId = users[0].Id;
 
         comments = await (
             from c in db.TicketComments
             where c.TicketId == Id
-            join u in db.Users on c.UserId equals u.Id
+            join u in db.AppUsers on c.UserId equals u.Id
             orderby c.CreatedAt
             select new CommentRow(u.Name, c.Body, c.CreatedAt)).ToListAsync();
 
