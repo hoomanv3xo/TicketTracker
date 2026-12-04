@@ -14,6 +14,7 @@ public class Ticket
     public TicketPriority Priority { get; set; } = TicketPriority.Medium;
     public int? AssigneeId { get; set; }
     public AppUser? Assignee { get; set; }
+    [MaxLength(450)] public string? CreatedByUserId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? ClosedAt { get; set; }
     public List<TicketComment> Comments { get; set; } = new();

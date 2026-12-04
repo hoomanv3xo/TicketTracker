@@ -18,6 +18,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         b.Entity<Ticket>().Property(t => t.Status).HasConversion<string>().HasMaxLength(20);
         b.Entity<Ticket>().Property(t => t.Priority).HasConversion<string>().HasMaxLength(20);
+        b.Entity<Ticket>().HasIndex(t => t.CreatedByUserId);
         b.Entity<AppUser>().ToTable("Users");   // keep the existing table name
         b.Entity<AppUser>().Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
         b.Entity<AppUser>().HasData(
