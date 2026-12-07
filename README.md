@@ -1,6 +1,6 @@
 # Ticket Tracker
 
-A support ticket tracker built with ASP.NET Core, Blazor, Entity Framework Core, and SQL Server (T-SQL). Personal project: create tickets, move them through a workflow, discuss them in comments, and see live stats from a stored procedure. Users sign in with ASP.NET Core Identity, and what they can see and do depends on their role.
+Ticket Tracker is a support ticket application built with ASP.NET Core, Blazor, Entity Framework Core, and SQL Server. Users sign in with ASP.NET Core Identity, create tickets, and discuss them in comments. Admin and Agent roles manage ticket status and see a dashboard backed by T-SQL stored procedures, while regular users see only their own tickets.
 
 ## Features
 
